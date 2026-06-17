@@ -1,0 +1,14 @@
+# Linux build output (rebuild with `make`)
+/voxelcraft
+*.o
+*.obj
+
+# Archives
+*.zip
+
+# World save
+world.dat
+
+# Ad-hoc / F2 screenshots (curated ones live in screenshots/)
+/screenshot_*.png
+/shot*.png
