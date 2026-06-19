@@ -473,6 +473,36 @@ void paintIronIngot(TilePainter t) {           // a smelted silver bar
     }
 }
 
+void paintTool(TilePainter t, int kind, int mr, int mg, int mb) { // 0 sword,1 pick,2 axe
+    for (int y = 0; y < TS; y++)
+        for (int x = 0; x < TS; x++) t.set(x, y, 0, 0, 0, 0);
+    auto wood = [&](int x, int y) {
+        int d = (int)(jit(x, y, t.salt + 3) * 9);
+        t.set(x, y, 120 + d, 84 + d, 48 + d);
+    };
+    auto head = [&](int x, int y, bool dark) {
+        int d = (int)(jit(x, y, t.salt) * 10) - (dark ? 34 : 0);
+        t.set(x, y, mr + d, mg + d, mb + d);
+    };
+    if (kind == 0) {                          // sword, blade pointing up
+        for (int y = 1; y <= 3; y++) { wood(7, y); wood(8, y); }
+        for (int x = 5; x <= 10; x++) t.set(x, 4, 92, 62, 34); // crossguard
+        for (int y = 5; y <= 13; y++) { head(7, y, false); head(8, y, true); }
+        head(7, 14, false); head(8, 14, true); head(7, 15, false);
+    } else if (kind == 1) {                   // pickaxe, head bar across the top
+        for (int y = 1; y <= 10; y++) { wood(7, y); wood(8, y); }
+        for (int x = 3; x <= 12; x++) { head(x, 12, false); head(x, 13, x >= 8); }
+        head(2, 11, false); head(3, 14, false); head(13, 11, true); head(12, 14, true);
+    } else {                                  // axe, blade to the left of the handle
+        for (int y = 1; y <= 11; y++) { wood(7, y); wood(8, y); }
+        for (int y = 8; y <= 13; y++)
+            for (int x = 3; x <= 6; x++) {
+                if (x == 3 && (y == 8 || y == 13)) continue; // round corners
+                head(x, y, x <= 3);
+            }
+    }
+}
+
 void paintBubble(TilePainter t, bool pop) {
     for (int y = 0; y < TS; y++)
         for (int x = 0; x < TS; x++) {
@@ -538,6 +568,16 @@ unsigned createAtlasTexture(unsigned seed) {
     paintStick(painter(T_STICK));
     paintCoal(painter(T_COAL_ITEM));
     paintIronIngot(painter(T_IRON_INGOT));
+    const int WD[3] = {170, 126, 72}, ST[3] = {124, 124, 130}, IR[3] = {206, 206, 214};
+    paintTool(painter(T_SWORD_W), 0, WD[0], WD[1], WD[2]);
+    paintTool(painter(T_SWORD_S), 0, ST[0], ST[1], ST[2]);
+    paintTool(painter(T_SWORD_I), 0, IR[0], IR[1], IR[2]);
+    paintTool(painter(T_PICK_W), 1, WD[0], WD[1], WD[2]);
+    paintTool(painter(T_PICK_S), 1, ST[0], ST[1], ST[2]);
+    paintTool(painter(T_PICK_I), 1, IR[0], IR[1], IR[2]);
+    paintTool(painter(T_AXE_W), 2, WD[0], WD[1], WD[2]);
+    paintTool(painter(T_AXE_S), 2, ST[0], ST[1], ST[2]);
+    paintTool(painter(T_AXE_I), 2, IR[0], IR[1], IR[2]);
 
     GLuint tex;
     glGenTextures(1, &tex);

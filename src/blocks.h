@@ -23,6 +23,9 @@ enum Tile : uint8_t {
     T_APPLE, T_HEART_BG, T_HEART_FULL, T_HEART_HALF,
     T_FOOD_BG, T_FOOD_FULL, T_FOOD_HALF, T_BUBBLE, T_BUBBLE_POP,
     T_BEEF, T_PORK, T_STICK, T_COAL_ITEM, T_IRON_INGOT,
+    T_SWORD_W, T_SWORD_S, T_SWORD_I,
+    T_PICK_W, T_PICK_S, T_PICK_I,
+    T_AXE_W, T_AXE_S, T_AXE_I,
     T_COUNT
 };
 constexpr int BREAK_STAGES = 10; // T_CRACK_0..9
@@ -47,6 +50,9 @@ extern const BlockInfo BLOCKS[B_COUNT];
 enum ItemId : uint8_t {
     I_APPLE = B_COUNT,
     I_BEEF, I_PORKCHOP, I_STICK, I_COAL, I_IRON,
+    I_WOOD_SWORD, I_STONE_SWORD, I_IRON_SWORD,
+    I_WOOD_PICK, I_STONE_PICK, I_IRON_PICK,
+    I_WOOD_AXE, I_STONE_AXE, I_IRON_AXE,
     ITEM_COUNT
 };
 constexpr int MAX_STACK = 64;
@@ -56,6 +62,11 @@ int  itemTile(uint8_t id);          // atlas tile for HUD icon / dropped sprite
 bool itemPlaceable(uint8_t id);     // can be placed into the world as a block
 int  itemFoodPoints(uint8_t id);    // hunger restored when eaten; 0 if inedible
 uint8_t blockDrop(uint8_t blockId); // what a broken block yields (B_AIR = nothing)
+
+// Tools
+bool  isTool(uint8_t id);
+float attackDamage(uint8_t heldId);            // damage dealt to mobs (bare hand = 3)
+float mineMultiplier(uint8_t heldId, uint8_t blockId); // break-speed factor (>= 1)
 
 inline bool blockOpaque(uint8_t id) { return BLOCKS[id].opaque; }
 inline bool blockSolid(uint8_t id) { return BLOCKS[id].solid; }

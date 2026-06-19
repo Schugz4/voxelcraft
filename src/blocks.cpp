@@ -1,5 +1,37 @@
 #include "blocks.h"
 
+// ---- tools -----------------------------------------------------------------
+enum { TK_SWORD, TK_PICK, TK_AXE };
+enum { TM_WOOD, TM_STONE, TM_IRON };
+struct ToolDef { const char* name; uint8_t kind, mat; int tile, dmg; };
+// indexed by (id - I_WOOD_SWORD); order matches the ItemId enum
+static const ToolDef TOOLS[9] = {
+    {"Wooden Sword",   TK_SWORD, TM_WOOD,  T_SWORD_W, 6},
+    {"Stone Sword",    TK_SWORD, TM_STONE, T_SWORD_S, 7},
+    {"Iron Sword",     TK_SWORD, TM_IRON,  T_SWORD_I, 8},
+    {"Wooden Pickaxe", TK_PICK,  TM_WOOD,  T_PICK_W,  3},
+    {"Stone Pickaxe",  TK_PICK,  TM_STONE, T_PICK_S,  3},
+    {"Iron Pickaxe",   TK_PICK,  TM_IRON,  T_PICK_I,  3},
+    {"Wooden Axe",     TK_AXE,   TM_WOOD,  T_AXE_W,   7},
+    {"Stone Axe",      TK_AXE,   TM_STONE, T_AXE_S,   8},
+    {"Iron Axe",       TK_AXE,   TM_IRON,  T_AXE_I,   9},
+};
+bool isTool(uint8_t id) { return id >= I_WOOD_SWORD && id <= I_IRON_AXE; }
+float attackDamage(uint8_t id) { return isTool(id) ? (float)TOOLS[id - I_WOOD_SWORD].dmg : 3.f; }
+static bool isStoneBlock(uint8_t b) {
+    return b == B_STONE || b == B_COBBLE || b == B_COALORE || b == B_IRONORE ||
+           b == B_DIAMONDORE || b == B_BRICKS;
+}
+static bool isWoodBlock(uint8_t b) { return b == B_PLANKS || b == B_LOG; }
+float mineMultiplier(uint8_t held, uint8_t block) {
+    if (!isTool(held)) return 1.f;
+    const ToolDef& t = TOOLS[held - I_WOOD_SWORD];
+    float m = t.mat == TM_WOOD ? 2.f : t.mat == TM_STONE ? 4.f : 6.f;
+    if (t.kind == TK_PICK && isStoneBlock(block)) return m;
+    if (t.kind == TK_AXE && isWoodBlock(block)) return m;
+    return 1.f;
+}
+
 // name           solid  opaque cross atten emit  top            side           bottom        cutout replace break
 const BlockInfo BLOCKS[B_COUNT] = {
     {"Air",        false, false, false, 0,  0,  T_WHITE,       T_WHITE,       T_WHITE,       false, true , 0.0f},
@@ -30,6 +62,7 @@ const BlockInfo BLOCKS[B_COUNT] = {
 
 const char* itemName(uint8_t id) {
     if (id < B_COUNT) return BLOCKS[id].name;
+    if (isTool(id)) return TOOLS[id - I_WOOD_SWORD].name;
     switch (id) {
         case I_APPLE: return "Apple";
         case I_BEEF: return "Raw Beef";
@@ -43,6 +76,7 @@ const char* itemName(uint8_t id) {
 
 int itemTile(uint8_t id) {
     if (id < B_COUNT) return BLOCKS[id].tileSide;
+    if (isTool(id)) return TOOLS[id - I_WOOD_SWORD].tile;
     switch (id) {
         case I_APPLE: return T_APPLE;
         case I_BEEF: return T_BEEF;

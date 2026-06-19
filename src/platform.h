@@ -2,7 +2,7 @@
 #pragma once
 
 enum Key {
-    K_W, K_A, K_S, K_D, K_SPACE, K_SHIFT, K_CTRL, K_ESC, K_F, K_T, K_Q, K_G, K_E,
+    K_W, K_A, K_S, K_D, K_SPACE, K_SHIFT, K_CTRL, K_ESC, K_F, K_T, K_Q, K_G, K_E, K_N,
     K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9,
     K_F2, K_F11, K_PLUS, K_MINUS,
     K_COUNT

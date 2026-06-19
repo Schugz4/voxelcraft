@@ -68,6 +68,7 @@ int mapVK(WPARAM vk) {
         case 'Q': return K_Q;
         case 'G': return K_G;
         case 'E': return K_E;
+        case 'N': return K_N;
         case '1': return K_1; case '2': return K_2; case '3': return K_3;
         case '4': return K_4; case '5': return K_5; case '6': return K_6;
         case '7': return K_7; case '8': return K_8; case '9': return K_9;

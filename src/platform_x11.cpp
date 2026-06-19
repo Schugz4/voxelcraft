@@ -52,6 +52,7 @@ static int mapKeysym(KeySym ks) {
         case XK_q: case XK_Q: return K_Q;
         case XK_g: case XK_G: return K_G;
         case XK_e: case XK_E: return K_E;
+        case XK_n: case XK_N: return K_N;
         case XK_1: return K_1; case XK_2: return K_2; case XK_3: return K_3;
         case XK_4: return K_4; case XK_5: return K_5; case XK_6: return K_6;
         case XK_7: return K_7; case XK_8: return K_8; case XK_9: return K_9;

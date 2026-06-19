@@ -52,6 +52,7 @@ Delete it (or run with `--new`) for a fresh world — note that exiting a
 | 1–9 / mouse wheel | select hotbar slot |
 | **E** | **open / close the crafting screen** |
 | **G** | **toggle Survival / Creative** |
+| **Ctrl+N** | **switch to Creative mode** |
 | T (hold) | fast-forward the day/night cycle |
 | + / − | render distance (4–16 chunks) |
 | F2 | save a screenshot PNG |
@@ -72,9 +73,15 @@ Delete it (or run with `--new`) for a fresh world — note that exiting a
   hopping over ledges and avoiding cliffs and water. Left-click to hit them (with
   knockback); they flee when struck and drop raw beef / porkchop (edible) when killed.
 - **Crafting** (press **E**): a 3×3 crafting grid with your inventory and a result slot,
-  click-to-move stacks (left = whole stack, right = one / half). Recipes: log → 4 planks,
-  2 planks → 4 sticks, stick + coal → 4 torches, 4 cobblestone → 4 bricks. Coal ore
-  drops coal, and iron ore drops a smelted iron ingot directly (there's no furnace).
+  click-to-move stacks (left = whole stack, right = one / half). Shaped and shapeless
+  recipes: log → 4 planks, 2 planks → 4 sticks, stick + coal → 4 torches, 4 cobblestone
+  → 4 bricks. Coal ore drops coal, and iron ore drops a smelted iron ingot directly
+  (there's no furnace).
+- **Tools** — swords, pickaxes, and axes in wood, stone, and iron (crafted from the
+  material + sticks in the usual shapes). **Swords and axes deal much more damage to
+  animals** (iron sword 8, iron axe 9, vs 3 bare-handed). Pickaxes mine stone/ore far
+  faster and axes mine wood faster (up to 6× with iron); each tool only speeds up its
+  own block type.
 - **Held-item view**: the item you're holding is shown in first person and swings when
   you use it. Eating food plays an animation — the food jabs toward your mouth with
   crumbs flying — while it's consumed.

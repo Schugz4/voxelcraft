@@ -52,7 +52,7 @@ static void printControls() {
         "  Ctrl         sprint          |  1-9 / wheel  select hotbar slot\n"
         "  Shift        sneak / fly down|  G            toggle Survival / Creative\n"
         "  E            crafting screen |  T (hold)     fast-forward time\n"
-        "  F / 2x Space toggle fly (creative)\n"
+        "  Ctrl+N       switch to Creative|  F / 2x Space toggle fly (creative)\n"
         "  +/-          render distance |  F2 screenshot, F11 fullscreen\n"
         "  Survival: mine blocks to collect drops, manage health & hunger, eat apples\n"
         "            (drop from leaves). Falling and drowning hurt; eat to heal.\n"
@@ -299,11 +299,12 @@ int main(int argc, char** argv) {
             renderHeldItem(I_APPLE, true, 0.17f, -1.f, 0.f, 0.f, platTime(), platWidth(), platHeight());
         renderUI(p, platWidth(), platHeight(), false, eyeWater);
         if (craftDemo) {
-            ItemStack g[9] = {}, invd[9] = {}, curs = {B_STONE, 16};
-            g[0] = {B_PLANKS, 3}; g[1] = {B_PLANKS, 1}; // a sticks recipe in the grid
-            invd[0] = {B_LOG, 5}; invd[1] = {B_COBBLE, 12}; invd[2] = {I_COAL, 4};
-            invd[3] = {I_STICK, 8}; invd[4] = {B_DIRT, 64}; invd[5] = {I_APPLE, 2};
-            invd[6] = {B_TORCH, 9};
+            ItemStack g[9] = {}, invd[9] = {}, curs = {I_IRON, 9};
+            g[0] = {I_IRON, 1}; g[1] = {I_IRON, 1}; g[2] = {I_IRON, 1}; // iron pickaxe recipe
+            g[4] = {I_STICK, 1}; g[7] = {I_STICK, 1};
+            invd[0] = {I_WOOD_SWORD, 1}; invd[1] = {I_STONE_SWORD, 1}; invd[2] = {I_IRON_SWORD, 1};
+            invd[3] = {I_WOOD_PICK, 1};  invd[4] = {I_STONE_PICK, 1};  invd[5] = {I_IRON_PICK, 1};
+            invd[6] = {I_WOOD_AXE, 1};   invd[7] = {I_STONE_AXE, 1};   invd[8] = {I_IRON_AXE, 1};
             renderCraft(g, invd, curs, platWidth() / 2 + 60, platHeight() / 2, platWidth(), platHeight());
         }
         bool ok = savePNG(screenshotPath.c_str(), platWidth(), platHeight());
@@ -519,6 +520,14 @@ int main(int argc, char** argv) {
             mining = false; mineTime = 0;
             std::printf("Game mode: %s\n", p.creative() ? "Creative" : "Survival");
         }
+        if (in.down[K_CTRL] && in.pressed[K_N] && !p.creative()) { // Ctrl+N -> Creative
+            p.mode = MODE_CREATIVE;
+            p.flying = false;
+            p.health = 20; p.hunger = 20; p.saturation = 5; p.air = 1;
+            p.exhaustion = 0; p.hurtFlash = 0;
+            mining = false; mineTime = 0;
+            std::printf("Game mode: Creative\n");
+        }
         if (in.pressed[K_E]) {                 // open/close crafting screen
             if (craftOpen) closeCraft();
             else { craftOpen = true; wantMouse = false; mining = false; mineTime = 0; }
@@ -575,7 +584,8 @@ int main(int argc, char** argv) {
                 if (in.mbDown[0] && now >= nextAttack) {
                     nextAttack = now + 0.45;
                     Mob& mb = mobs[mobIdx];
-                    mb.health -= 3.f; mb.hurtFlash = 0.30f; mb.panic = 4.f;
+                    mb.health -= attackDamage(p.held()); // swords/axes hit animals harder
+                    mb.hurtFlash = 0.30f; mb.panic = 4.f;
                     double kx = mb.pos.x - p.pos.x, kz = mb.pos.z - p.pos.z;
                     double kl = std::sqrt(kx * kx + kz * kz);
                     if (kl < 1e-3) { kx = std::cos(p.yaw); kz = std::sin(p.yaw); kl = 1; }
@@ -604,7 +614,7 @@ int main(int argc, char** argv) {
                     mining = true; mineX = ray.x; mineY = ray.y; mineZ = ray.z; mineTime = 0;
                 }
                 mineTime += dt;
-                float bt = BLOCKS[ray.id].breakTime;
+                float bt = BLOCKS[ray.id].breakTime / mineMultiplier(p.held(), ray.id);
                 if (bt <= 0.0001f || mineTime >= bt) {
                     uint8_t broken = world.getBlock(mineX, mineY, mineZ);
                     world.setBlock(mineX, mineY, mineZ, B_AIR);
